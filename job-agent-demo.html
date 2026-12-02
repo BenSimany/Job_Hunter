@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobPilot — סוכן המשרות החכם</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a2e; --panel2:#1a2340; --line:#26304f;
+    --txt:#e8ecf6; --muted:#93a0c0; --brand:#6d8bff; --brand2:#8a6dff;
+    --green:#37d399; --amber:#f5b455; --red:#ff6b7d; --chip:#212a48;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Rubik,Arial,sans-serif;background:
+    radial-gradient(1200px 600px at 90% -10%,#1b2350 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 10%,#221a44 0,transparent 55%),var(--bg);
+    color:var(--txt);min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:grid;place-items:center;font-size:22px;box-shadow:0 8px 26px rgba(109,139,255,.4)}
+  .logo h1{font-size:22px;margin:0;letter-spacing:.3px}
+  .logo p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .demo-badge{background:var(--chip);border:1px solid var(--line);color:var(--amber);
+    font-size:12px;padding:6px 12px;border-radius:999px;font-weight:600}
+  .profile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    padding:8px 14px;border-radius:14px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#37d399,#6d8bff);
+    display:grid;place-items:center;font-weight:700;color:#08121f}
+  .profile b{font-size:14px}.profile span{display:block;color:var(--muted);font-size:11.5px}
+
+  .hero{display:flex;align-items:center;gap:16px;margin-top:22px;padding:18px 20px;border-radius:18px;
+    background:linear-gradient(120deg,rgba(109,139,255,.18),rgba(138,109,255,.12));border:1px solid var(--line)}
+  .hero-ai{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:grid;place-items:center;font-size:24px;flex:0 0 auto;box-shadow:0 8px 24px rgba(109,139,255,.4)}
+  .hero-txt{flex:1}.hero-txt b{font-size:15.5px;display:block}.hero-txt span{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+  .hero-btn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;font-weight:700;
+    padding:12px 20px;border-radius:12px;cursor:pointer;font-size:14px;white-space:nowrap;box-shadow:0 6px 18px rgba(109,139,255,.35)}
+  .hero-btn:active{transform:translateY(1px)}
+  .hero.done{background:linear-gradient(120deg,rgba(55,211,153,.15),rgba(55,211,153,.06))}
+
+  .chat{padding:20px 22px;min-height:280px;display:flex;flex-direction:column;gap:12px}
+  .bub{max-width:82%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.5;animation:pop .2s}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .bub.ai{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-bottom-right-radius:5px}
+  .bub.me{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;align-self:flex-end;border-bottom-left-radius:5px}
+  .chatinput{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:var(--panel)}
+  .chatinput input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:12px 14px;border-radius:11px;font-size:14px;outline:none}
+  .chatinput button{background:var(--brand);border:none;color:#fff;font-weight:700;padding:12px 20px;border-radius:11px;cursor:pointer}
+  .opts{display:flex;gap:7px;flex-wrap:wrap;align-self:flex-end;max-width:82%;justify-content:flex-end}
+  .opt{background:var(--chip);border:1px solid var(--line);color:var(--txt);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:13px}
+  .opt.sel{background:var(--brand);color:#fff;border-color:transparent}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .stat .n{font-size:26px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .stat .n.g{color:var(--green)} .stat .n.b{color:var(--brand)} .stat .n.a{color:var(--amber)}
+
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+  .searchbar input{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);padding:11px 14px;border-radius:11px;font-size:14px;outline:none}
+  .searchbar input::placeholder{color:var(--muted)}
+  .runbtn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;
+    font-weight:700;padding:11px 20px;border-radius:11px;cursor:pointer;font-size:14px;
+    box-shadow:0 6px 18px rgba(109,139,255,.35)}
+  .runbtn:active{transform:translateY(1px)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:var(--muted);padding:7px 14px;
+    border-radius:999px;font-size:12.5px;cursor:pointer;user-select:none;transition:.15s}
+  .chip.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+
+  .scan{height:0;overflow:hidden;transition:height .3s;background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+  .scan.show{height:auto;padding:14px 16px;margin-bottom:16px}
+  .scan .row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:3px 0}
+  .scan .row b{color:var(--txt)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th{text-align:right;color:var(--muted);font-size:12px;font-weight:600;padding:0 14px 6px}
+  td{background:var(--panel);padding:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.job td:first-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+  tr.job td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+  tr.job:hover td{background:var(--panel2)}
+  .co{display:flex;align-items:center;gap:11px}
+  .colo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0a1020}
+  .co b{font-size:14.5px}.co span{display:block;color:var(--muted);font-size:12px}
+  .role{font-weight:600;font-size:14px}
+  .tags{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
+  .tag{background:var(--chip);color:var(--brand);font-size:11px;padding:2px 8px;border-radius:6px}
+  .match{font-weight:800;font-size:15px}
+  .bar{height:6px;background:var(--chip);border-radius:6px;margin-top:5px;overflow:hidden;width:78px}
+  .bar i{display:block;height:100%;border-radius:6px}
+  .st{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;display:inline-block}
+  .st.new{background:rgba(109,139,255,.15);color:var(--brand)}
+  .st.ready{background:rgba(245,180,85,.15);color:var(--amber)}
+  .st.sent{background:rgba(55,211,153,.15);color:var(--green)}
+  .act{background:var(--brand);border:none;color:#fff;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap}
+  .act.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .act:active{transform:translateY(1px)}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(4,8,18,.72);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:820px;width:100%;
+    max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .mhead{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .mhead h3{margin:0;font-size:17px}.mhead p{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+  .close{background:var(--chip);border:1px solid var(--line);color:var(--muted);width:34px;height:34px;
+    border-radius:10px;cursor:pointer;font-size:16px}
+  .langtog{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:10px}
+  .langtog button{background:transparent;border:none;color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .langtog button.on{background:var(--brand);color:#fff}
+  .mbody{padding:22px}
+  .cv{background:#fff;color:#1a2036;border-radius:14px;padding:26px 30px;font-size:13px;line-height:1.6}
+  .cv h2{margin:0;font-size:22px;color:#141a30}
+  .cv .sub{color:#5b6480;font-size:13px;margin:2px 0 14px}
+  .cv h4{margin:16px 0 6px;font-size:13px;color:var(--brand);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #e6e9f2;padding-bottom:4px}
+  .cv ul{margin:6px 0;padding-inline-start:20px}
+  .cv .hl{background:#fff3d6;padding:0 3px;border-radius:3px;font-weight:600}
+  .mfoot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+    padding:16px 22px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .mfoot .note{margin-inline-end:auto;color:var(--muted);font-size:12px;align-self:center;max-width:340px}
+  .big{padding:12px 22px;font-size:14px;border-radius:12px;font-weight:700;cursor:pointer;border:none}
+  .big.send{background:linear-gradient(135deg,var(--green),#2bb98a);color:#06231a}
+  .big.edit{background:var(--chip);border:1px solid var(--line);color:var(--txt)}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--green);color:#06231a;font-weight:700;padding:14px 24px;border-radius:14px;
+    box-shadow:0 14px 40px rgba(55,211,153,.4);transition:.35s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}
+  footer a{color:var(--brand);text-decoration:none}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <div class="mark">🚀</div>
+      <div>
+        <h1>JobPilot <span style="color:var(--muted);font-weight:400;font-size:14px">· סוכן המשרות</span></h1>
+        <p>מחפש משרות · מתאים קורות חיים · שולח באישורך בלבד</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span class="demo-badge" style="color:var(--green)">● משרות אמיתיות</span>
+      <div class="profile">
+        <div class="avatar">ב</div>
+        <div><b>בן כהן</b><span>מפתח תוכנה · ג'וניור</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="hero-ai">🧠</div>
+    <div class="hero-txt">
+      <b>היי בן 👋 תוכל לספר לי קצת על עצמך ונבנה קורות חיים ביחד?</b>
+      <span>כמה שאלות קצרות — ואבנה לך קו״ח שמתאימים את עצמם לכל משרה. אורך: דקה.</span>
+    </div>
+    <button class="hero-btn" onclick="startIntake()">בוא נתחיל ✨</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n b" id="s-found">0</div><div class="l">משרות מתאימות נמצאו</div></div>
+    <div class="stat"><div class="n a" id="s-ready">0</div><div class="l">קו"ח מותאמים מוכנים</div></div>
+    <div class="stat"><div class="n g" id="s-sent">0</div><div class="l">נשלחו באישורך</div></div>
+    <div class="stat"><div class="n">88%</div><div class="l">התאמה ממוצעת</div></div>
+  </div>
+
+  <div class="searchbar">
+    <input id="q" placeholder="🔎 חפש תפקיד, טכנולוגיה או חברה…  (למשל: React, Backend, Python)">
+    <button class="runbtn" onclick="runScan()">הפעל חיפוש</button>
+  </div>
+  <div class="chips">
+    <div class="chip on" data-f="all">הכל</div>
+    <div class="chip" data-f="React">React</div>
+    <div class="chip" data-f="Backend">Backend</div>
+    <div class="chip" data-f="Python">Python</div>
+    <div class="chip" data-f="Node.js">Node.js</div>
+    <div class="chip" data-f="Full Stack">Full Stack</div>
+    <div class="chip" data-f="C#">C#</div>
+  </div>
+
+  <div class="scan" id="scan"></div>
+
+  <table>
+    <thead><tr>
+      <th style="width:26%">חברה</th><th style="width:30%">תפקיד וטכנולוגיות</th>
+      <th style="width:14%">התאמה</th><th class="hide-s" style="width:12%">מקור</th>
+      <th style="width:10%">סטטוס</th><th style="width:8%"></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <footer>
+    המשרות אמיתיות ונשלפו מהרשת (יולי 2026) — כל שורה מקושרת למודעה/עמוד אמיתי (↗). <b style="color:var(--green)">● מודעה ישירה</b> = קישור למשרה עצמה · <b style="color:var(--amber)">● עמוד חיפוש</b> = עמוד תוצאות אמיתי.<br>
+    כפתור "אישור ושליחה" הוא הדמיה — במערכת אמיתית הקליק האחרון תמיד שלך. הקו״ח לדוגמה; יש למלא פרטים אמיתיים.<br>
+    מקורות: <a href="https://boards.greenhouse.io" target="_blank">Greenhouse</a> ·
+    <a href="https://www.comeet.com" target="_blank">Comeet</a> ·
+    <a href="https://www.glassdoor.com" target="_blank">Glassdoor</a> ·
+    <a href="https://expoint.co" target="_blank">Expoint</a>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhead">
+      <div><h3 id="m-title">קורות חיים מותאמים</h3><p id="m-sub"></p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="langtog">
+          <button id="lang-he" class="on" onclick="setLang('he')">עברית</button>
+          <button id="lang-en" onclick="setLang('en')">English</button>
+        </div>
+        <button class="close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="mbody"><div class="cv" id="cv"></div></div>
+    <div class="mfoot">
+      <div class="note">⚠️ בדוק שהפרטים נכונים לפני שליחה. שום דבר לא נשלח בלי הקליק שלך.</div>
+      <a id="openreal" href="#" target="_blank" class="big edit" style="text-decoration:none">↗ פתח מודעה אמיתית</a>
+      <button class="big edit" onclick="closeModal()">חזרה / עריכה</button>
+      <button class="big send" id="sendbtn" onclick="approveSend()">✓ אישור ושליחה</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="intake">
+  <div class="modal" style="max-width:560px">
+    <div class="mhead">
+      <div><h3>בונים קורות חיים ביחד 🧠</h3><p>ענה בקצרה — או בחר מהאפשרויות</p></div>
+      <button class="close" onclick="closeIntake()">✕</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chatinput" id="chatinput"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ הפנייה נשלחה בהצלחה</div>
+
+<script>
+let jobs = [];
+let cvData = {he: {}, en: {}};
+let lang="he", current=null, filter="all", query="";
+let userStack=null;
+
+function statusFor(j){ return j.sent ? "sent" : (j.match>=85 ? "ready" : "new"); }
+function statusTxt(s){ return {sent:"נשלח ✓", ready:"מוכן לשליחה", new:"חדש"}[s]; }
+
+// משיכת נתוני משרות מהשרת בעליית העמוד
+async function fetchJobs() {
+  try {
+    const res = await fetch('/api/scan_jobs');
+    jobs = await res.json();
+    render();
+  } catch(e) {
+    console.error("Error fetching jobs:", e);
+  }
+}
+
+function render(){
+  const rows=document.getElementById("rows"); rows.innerHTML="";
+  const list=jobs.filter(j=>{
+    const okF = filter==="all" || j.tags.includes(filter);
+    const q=query.trim().toLowerCase();
+    const okQ = !q || (j.co+" "+j.role+" "+j.tags.join(" ")).toLowerCase().includes(q);
+    return okF && okQ;
+  });
+  list.forEach(j=>{
+    const s=statusFor(j);
+    const tr=document.createElement("tr"); tr.className="job";
+    tr.innerHTML=`
+      <td><div class="co"><div class="colo" style="background:${j.color}">${j.co[0]}</div>
+        <div><b>${j.co}</b><span>${j.loc}</span></div></div></td>
+      <td><div class="role">${j.role}</div><div class="tags">${j.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></td>
+      <td><span class="match" style="color:${j.match>=88?'var(--green)':j.match>=83?'var(--amber)':'var(--brand)'}">${j.match}%</span>
+        <div class="bar"><i style="width:${j.match}%;background:${j.match>=88?'var(--green)':j.match>=83?'var(--amber)':'var(--brand)'}"></i></div></td>
+      <td class="hide-s"><a href="${j.url}" target="_blank" style="color:var(--brand);font-size:12.5px;text-decoration:none">${j.src} ↗</a>
+        <div style="font-size:10.5px;margin-top:3px;color:${j.direct?'var(--green)':'var(--amber)'}">${j.direct?'● מודעה ישירה':'● עמוד חיפוש'}</div></td>
+      <td><span class="st ${s}">${statusTxt(s)}</span></td>
+      <td>${j.sent?'<button class="act ghost" disabled>נשלח</button>':`<button class="act" onclick="openJob(${j.id})">צפה בקו״ח</button>`}</td>`;
+    rows.appendChild(tr);
+  });
+  document.getElementById("s-found").textContent=jobs.length;
+  document.getElementById("s-ready").textContent=jobs.filter(j=>!j.sent && j.match>=85).length;
+  document.getElementById("s-sent").textContent=jobs.filter(j=>j.sent).length;
+}
+
+async function openJob(id){ 
+  current=jobs.find(j=>j.id===id); 
+  lang="he"; setLangUI(); 
+  document.getElementById("cv").innerHTML = "<div style='text-align:center; padding: 40px;'>מתאים קורות חיים, אנא המתן... ⏳</div>";
+  document.getElementById("overlay").classList.add("show");
+  
+  await fetchTailoredCV(id);
+  buildCV();
+  
+  document.getElementById("openreal").href=current.url;
+  document.getElementById("m-title").textContent=`קו״ח מותאמים · ${current.co}`;
+  document.getElementById("m-sub").textContent=`${current.role} — הודגשו הכישורים הרלוונטיים למשרה`;
+}
+
+// קריאה לשרת כדי לקבל קורות חיים "מותאמים"
+async function fetchTailoredCV(jobId) {
+  try {
+    const res = await fetch('/api/tailor_cv', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ jobId: jobId })
+    });
+    cvData = await res.json();
+  } catch(e) {
+    console.error("Error tailoring CV:", e);
+  }
+}
+
+function closeModal(){ document.getElementById("overlay").classList.remove("show"); }
+function setLang(l){ lang=l; setLangUI(); buildCV(); }
+function setLangUI(){ document.getElementById("lang-he").classList.toggle("on",lang==="he");
+  document.getElementById("lang-en").classList.toggle("on",lang==="en"); }
+
+function buildCV(){
+  if (!cvData[lang]) return;
+  const d=cvData[lang], j=current;
+  const base = userStack && userStack.length ? userStack.slice() : (lang==="he"
+    ? ["Java","Python","C#","C++","JavaScript","SQL","Git","OOP","אלגוריתמים"]
+    : ["Java","Python","C#","C++","JavaScript","SQL","Git","OOP","Algorithms"]);
+  const skills = base.map(s=> j.tags.some(t=>t.includes(s)||s.includes(t)) ? `<span class="hl">${s}</span>` : s);
+  const dir = lang==="he"?"rtl":"ltr";
+  document.getElementById("cv").innerHTML=`
+    <div dir="${dir}">
+    <h2>${d.name}</h2>
+    <div class="sub">${d.title}</div>
+    <div class="sub">${d.contact}</div>
+    <h4>${d.profileLabel}</h4><p>${d.profile}</p>
+    <h4>${d.skillsLabel}</h4><p>${skills.join(" · ")}</p>
+    <h4>${d.eduLabel}</h4><p>${d.edu}</p>
+    <h4>${d.projLabel}</h4><ul>${d.proj.map(p=>`<li>${p}</li>`).join("")}</ul>
+    </div>`;
+}
+
+function approveSend(){
+  if(!current) return;
+  current.sent=true; closeModal();
+  const t=document.getElementById("toast");
+  t.textContent = `✓ הפנייה ל-${current.co} נשלחה בהצלחה`;
+  t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600);
+  render();
+}
+
+// מעודכן כדי לרענן משרות מהשרת בסוף האנימציה
+function runScan(){
+  const s=document.getElementById("scan");
+  const steps=["מתחבר ללוחות המשרות…","סורק Drushim, Indeed, Glassdoor, Expoint…","מסנן לפי פרופיל: ג'וניור · פיתוח תוכנה…","משווה דרישות מול הכישורים שלך…","מכין קו״ח מותאמים לכל משרה ✓"];
+  s.classList.add("show"); s.innerHTML="";
+  steps.forEach((txt,i)=>setTimeout(()=>{
+    const r=document.createElement("div"); r.className="row";
+    r.innerHTML=`<span class="dot"></span> <span>${txt}</span>`;
+    s.appendChild(r);
+    if(i===steps.length-1) {
+      setTimeout(async ()=>{
+        await fetchJobs();
+        s.classList.remove("show");
+      },1400);
+    }
+  }, i*550));
+}
+
+/* ---------- שיחת היכרות לבניית קו״ח ---------- */
+const steps=[
+  {key:"name", type:"text", q:"היי בן 👋 שמח לבנות איתך קו״ח! קודם — איך תרצה שהשם יופיע?", ph:"למשל: בן כהן", def:"בן כהן"},
+  {key:"edu", type:"single", q:"מעולה. מה הרקע הלימודי שלך?", opts:["תואר ראשון במדעי המחשב","הנדסת תוכנה","בוגר בוטקאמפ","לימודים בתהליך"]},
+  {key:"exp", type:"single", q:"ואיפה אתה עומד מבחינת ניסיון?", opts:["רגע אחרי לימודים","עשיתי התמחות / סטאז'","1–2 שנות ניסיון"]},
+  {key:"stack", type:"multi", q:"אילו טכנולוגיות אתה מרגיש בנוח איתן? (אפשר כמה)", opts:["React","Node.js","TypeScript","Python","Java","C#","SQL","Git"]},
+  {key:"project", type:"text", q:"ולסיום — ספר לי במשפט על פרויקט אחד שאתה גאה בו:", ph:"למשל: אפליקציית ניהול משימות עם React ו-Node"},
+];
+let sIdx=0, profile={stack:[]};
+
+function startIntake(){ sIdx=0; profile={stack:[]}; document.getElementById("chat").innerHTML="";
+  document.getElementById("intake").classList.add("show"); askStep(); }
+function closeIntake(){ document.getElementById("intake").classList.remove("show"); }
+
+function bubble(txt,who){ const c=document.getElementById("chat");
+  const b=document.createElement("div"); b.className="bub "+who; b.textContent=txt; c.appendChild(b); c.scrollTop=c.scrollHeight; }
+
+function askStep(){
+  const inp=document.getElementById("chatinput"); inp.innerHTML="";
+  if(sIdx>=steps.length){ return finishIntake(); }
+  const st=steps[sIdx];
+  setTimeout(()=>bubble(st.q,"ai"),150);
+  if(st.type==="text"){
+    inp.innerHTML=`<input id="chatfield" placeholder="${st.ph||''}"><button onclick="submitText()">שלח</button>`;
+    setTimeout(()=>document.getElementById("chatfield").focus(),200);
+    document.getElementById("chatfield").addEventListener("keydown",e=>{if(e.key==="Enter")submitText();});
+  } else if(st.type==="single"){
+    setTimeout(()=>{ const wrap=document.createElement("div"); wrap.className="opts";
+      st.opts.forEach(o=>{ const b=document.createElement("div"); b.className="opt"; b.textContent=o;
+        b.onclick=()=>{ profile[st.key]=o; bubble(o,"me"); sIdx++; askStep(); };
+        wrap.appendChild(b); });
+      document.getElementById("chat").appendChild(wrap);
+      document.getElementById("chat").scrollTop=1e9; },350);
+  } else if(st.type==="multi"){
+    setTimeout(()=>{ const wrap=document.createElement("div"); wrap.className="opts";
+      st.opts.forEach(o=>{ const b=document.createElement("div"); b.className="opt"; b.textContent=o;
+        b.onclick=()=>{ b.classList.toggle("sel");
+          profile.stack.includes(o)? profile.stack=profile.stack.filter(x=>x!==o) : profile.stack.push(o); };
+        wrap.appendChild(b); });
+      const done=document.createElement("div"); done.className="opt sel"; done.textContent="✓ סיימתי";
+      done.style.background="var(--green)"; done.style.color="#06231a";
+      done.onclick=()=>{ if(!profile.stack.length){return;} bubble(profile.stack.join(", "),"me"); sIdx++; askStep(); };
+      wrap.appendChild(done);
+      document.getElementById("chat").appendChild(wrap);
+      document.getElementById("chat").scrollTop=1e9; },350);
+  }
+}
+function submitText(){ const f=document.getElementById("chatfield"); const v=(f.value||steps[sIdx].def||"").trim();
+  if(!v) return; profile[steps[sIdx].key]=v; bubble(v,"me"); sIdx++; askStep(); }
+
+function finishIntake(){
+  document.getElementById("chatinput").innerHTML="";
+  bubble(`תודה ${profile.name||"בן"}! בניתי לך פרופיל קו״ח. עכשיו כל משרה תקבל גרסה שמדגישה את מה שרלוונטי לה 🎯`,"ai");
+  userStack = profile.stack.length? profile.stack : null;
+  const hero=document.getElementById("hero"); hero.classList.add("done");
+  hero.querySelector(".hero-txt b").textContent=`מעולה, ${profile.name||"בן"}! הפרופיל שלך מוכן ✓`;
+  hero.querySelector(".hero-txt span").textContent="הקו״ח המותאמים לכל משרה מבוססים עכשיו על הפרטים שלך.";
+  hero.querySelector(".hero-btn").textContent="ערוך פרופיל";
+  document.querySelector(".avatar").textContent=(profile.name||"ב")[0];
+  document.querySelector(".profile b").textContent=profile.name||"בן כהן";
+  setTimeout(closeIntake,2600);
+}
+
+document.getElementById("intake").addEventListener("click",e=>{if(e.target.id==="intake")closeIntake();});
+
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on"); filter=c.dataset.f; render();
+});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value;render();});
+document.getElementById("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
+
+// אתחול המערכת
+fetchJobs();
+</script>
+</body>
+</html>

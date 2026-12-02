@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobPilot — סוכן המשרות החכם</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131a2e; --panel2:#1a2340; --line:#26304f;
+    --txt:#e8ecf6; --muted:#93a0c0; --brand:#6d8bff; --brand2:#8a6dff;
+    --green:#37d399; --amber:#f5b455; --red:#ff6b7d; --chip:#212a48;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Rubik,Arial,sans-serif;background:
+    radial-gradient(1200px 600px at 90% -10%,#1b2350 0,transparent 60%),
+    radial-gradient(900px 500px at -10% 10%,#221a44 0,transparent 55%),var(--bg);
+    color:var(--txt);min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:grid;place-items:center;font-size:22px;box-shadow:0 8px 26px rgba(109,139,255,.4)}
+  .logo h1{font-size:22px;margin:0;letter-spacing:.3px}
+  .logo p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .demo-badge{background:var(--chip);border:1px solid var(--line);color:var(--amber);
+    font-size:12px;padding:6px 12px;border-radius:999px;font-weight:600}
+  .profile{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    padding:8px 14px;border-radius:14px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#37d399,#6d8bff);
+    display:grid;place-items:center;font-weight:700;color:#08121f}
+  .profile b{font-size:14px}.profile span{display:block;color:var(--muted);font-size:11.5px}
+
+  .hero{display:flex;align-items:center;gap:16px;margin-top:22px;padding:18px 20px;border-radius:18px;
+    background:linear-gradient(120deg,rgba(109,139,255,.18),rgba(138,109,255,.12));border:1px solid var(--line)}
+  .hero-ai{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:grid;place-items:center;font-size:24px;flex:0 0 auto;box-shadow:0 8px 24px rgba(109,139,255,.4)}
+  .hero-txt{flex:1}.hero-txt b{font-size:15.5px;display:block}.hero-txt span{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+  .hero-btn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;font-weight:700;
+    padding:12px 20px;border-radius:12px;cursor:pointer;font-size:14px;white-space:nowrap;box-shadow:0 6px 18px rgba(109,139,255,.35)}
+  .hero-btn:active{transform:translateY(1px)}
+  .hero.done{background:linear-gradient(120deg,rgba(55,211,153,.15),rgba(55,211,153,.06))}
+
+  .chat{padding:20px 22px;min-height:280px;display:flex;flex-direction:column;gap:12px}
+  .bub{max-width:82%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.5;animation:pop .2s}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .bub.ai{background:var(--panel2);border:1px solid var(--line);align-self:flex-start;border-bottom-right-radius:5px}
+  .bub.me{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;align-self:flex-end;border-bottom-left-radius:5px}
+  .chatinput{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:var(--panel)}
+  .chatinput input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    padding:12px 14px;border-radius:11px;font-size:14px;outline:none}
+  .chatinput button{background:var(--brand);border:none;color:#fff;font-weight:700;padding:12px 20px;border-radius:11px;cursor:pointer}
+  .opts{display:flex;gap:7px;flex-wrap:wrap;align-self:flex-end;max-width:82%;justify-content:flex-end}
+  .opt{background:var(--chip);border:1px solid var(--line);color:var(--txt);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:13px}
+  .opt.sel{background:var(--brand);color:#fff;border-color:transparent}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .stat .n{font-size:26px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .stat .n.g{color:var(--green)} .stat .n.b{color:var(--brand)} .stat .n.a{color:var(--amber)}
+
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+  .searchbar input{flex:1;min-width:200px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);padding:11px 14px;border-radius:11px;font-size:14px;outline:none}
+  .searchbar input::placeholder{color:var(--muted)}
+  .runbtn{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#fff;
+    font-weight:700;padding:11px 20px;border-radius:11px;cursor:pointer;font-size:14px;
+    box-shadow:0 6px 18px rgba(109,139,255,.35)}
+  .runbtn:active{transform:translateY(1px)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:var(--muted);padding:7px 14px;
+    border-radius:999px;font-size:12.5px;cursor:pointer;user-select:none;transition:.15s}
+  .chip.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+
+  .scan{height:0;overflow:hidden;transition:height .3s;background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+  .scan.show{height:auto;padding:14px 16px;margin-bottom:16px}
+  .scan .row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:3px 0}
+  .scan .row b{color:var(--txt)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th{text-align:right;color:var(--muted);font-size:12px;font-weight:600;padding:0 14px 6px}
+  td{background:var(--panel);padding:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.job td:first-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+  tr.job td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+  tr.job:hover td{background:var(--panel2)}
+  .co{display:flex;align-items:center;gap:11px}
+  .colo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#0a1020}
+  .co b{font-size:14.5px}.co span{display:block;color:var(--muted);font-size:12px}
+  .role{font-weight:600;font-size:14px}
+  .tags{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
+  .tag{background:var(--chip);color:var(--brand);font-size:11px;padding:2px 8px;border-radius:6px}
+  .match{font-weight:800;font-size:15px}
+  .bar{height:6px;background:var(--chip);border-radius:6px;margin-top:5px;overflow:hidden;width:78px}
+  .bar i{display:block;height:100%;border-radius:6px}
+  .st{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;display:inline-block}
+  .st.new{background:rgba(109,139,255,.15);color:var(--brand)}
+  .st.ready{background:rgba(245,180,85,.15);color:var(--amber)}
+  .st.sent{background:rgba(55,211,153,.15);color:var(--green)}
+  .act{background:var(--brand);border:none;color:#fff;font-weight:700;padding:9px 15px;border-radius:10px;cursor:pointer;font-size:13px;white-space:nowrap}
+  .act.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .act:active{transform:translateY(1px)}
+  /* generic loading state — reused by job-row buttons AND the paste-job submit button */
+  .loading{cursor:wait;opacity:.85;display:inline-flex;align-items:center;gap:6px}
+  .spin{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* Full-pipeline loading state shown inside the CV modal while the 4-agent
+     backend pipeline (Extractor -> Matcher -> Tailor -> Critic) runs — this can
+     take a real 20-40s with Gemini's rate-limit-friendly pacing, so a static
+     "please wait" reads as broken. A pulsing document + rotating status line
+     tied to the actual pipeline stages makes the wait feel purposeful. */
+  .cv-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:56px 20px;text-align:center}
+  .cv-loading .doc-pulse{font-size:46px;line-height:1;animation:docPulse 1.6s ease-in-out infinite}
+  @keyframes docPulse{0%,100%{transform:scale(1) rotate(0deg);opacity:.82}
+    50%{transform:scale(1.14) rotate(-2deg);opacity:1}}
+  .cv-loading .status-line{font-size:14.5px;font-weight:700;color:var(--txt);
+    min-height:20px;transition:opacity .25s ease}
+  .cv-loading .status-line.fade{opacity:0}
+  .cv-loading .status-dots{display:inline-flex;gap:4px;margin-inline-start:2px}
+  .cv-loading .status-dots span{width:4px;height:4px;border-radius:50%;background:var(--brand);
+    display:inline-block;animation:dotBounce 1.2s infinite}
+  .cv-loading .status-dots span:nth-child(2){animation-delay:.15s}
+  .cv-loading .status-dots span:nth-child(3){animation-delay:.3s}
+  @keyframes dotBounce{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .cv-loading .sub-note{font-size:12px;color:var(--muted)}
+  .ghost-btn{background:var(--chip);border:1px solid var(--line);color:var(--txt);font-weight:700;
+    padding:11px 18px;border-radius:11px;cursor:pointer;font-size:14px;white-space:nowrap}
+  .ghost-btn:active{transform:translateY(1px)}
+  #pastejob-text{width:100%;min-height:220px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--txt);border-radius:11px;padding:12px 14px;font-size:13.5px;line-height:1.5;
+    resize:vertical;font-family:inherit}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(4,8,18,.72);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:820px;width:100%;
+    max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .mhead{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .mhead h3{margin:0;font-size:17px}.mhead p{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+  .close{background:var(--chip);border:1px solid var(--line);color:var(--muted);width:34px;height:34px;
+    border-radius:10px;cursor:pointer;font-size:16px}
+  .langtog{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:10px}
+  .langtog button{background:transparent;border:none;color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .langtog button.on{background:var(--brand);color:#fff}
+  .mbody{padding:22px}
+  .cv{background:#fff;color:#1a2036;border-radius:14px;padding:26px 30px;font-size:13px;line-height:1.6}
+  .cv h2{margin:0;font-size:22px;color:#141a30}
+  .cv .sub{color:#5b6480;font-size:13px;margin:2px 0 14px}
+  .cv h4{margin:16px 0 6px;font-size:13px;color:var(--brand);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #e6e9f2;padding-bottom:4px}
+  .cv ul{margin:6px 0;padding-inline-start:20px}
+  .cv .hl{background:#fff3d6;padding:0 3px;border-radius:3px;font-weight:600}
+
+  /* Rendered Markdown from CVTailorAgent — scoped so marked's plain h1/h2/p/ul
+     output picks up CV-appropriate styling without per-tag classes from the LLM */
+  .md-cv h1{margin:0 0 4px;font-size:22px;color:#141a30}
+  .md-cv h2{margin:18px 0 6px;font-size:13px;color:var(--brand);text-transform:uppercase;
+    letter-spacing:.5px;border-bottom:1px solid #e6e9f2;padding-bottom:4px}
+  .md-cv h3{margin:10px 0 4px;font-size:13px;color:#2c3450}
+  .md-cv p{margin:6px 0}
+  .md-cv ul,.md-cv ol{margin:6px 0;padding-inline-start:20px}
+  .md-cv li{margin:2px 0}
+  .md-cv strong{font-weight:700}
+  .md-cv a{color:var(--brand)}
+  .md-cv hr{border:none;border-top:1px solid #e6e9f2;margin:14px 0}
+
+  /* AI transparency panel — deliberately styled apart from the CV itself so
+     it reads as "the agent's notes about this draft", not part of the CV */
+  .ai-reasoning{background:#fff8e8;border:1px solid #f0d999;border-radius:12px;
+    padding:12px 16px;margin-bottom:16px;font-size:12.5px;color:#4a3b00;line-height:1.55}
+  .ai-reasoning summary{cursor:pointer;font-weight:700;color:#8a6d00;list-style:none}
+  .ai-reasoning summary::-webkit-details-marker{display:none}
+  .ai-reasoning summary:before{content:"▸ ";}
+  .ai-reasoning[open] summary:before{content:"▾ ";}
+  .ai-reasoning p{margin:8px 0}
+  .ai-reasoning ul{margin:4px 0;padding-inline-start:20px}
+  /* Critic agent's QA score card — distinct color from the AI-reasoning panel
+     so a low score catches the eye before the candidate reads the CV itself */
+  .hr-review{background:#eef3ff;border:1px solid #c9d9ff;border-radius:12px;
+    padding:12px 16px;margin-bottom:16px;font-size:12.5px;color:#1c2b57;line-height:1.55;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hr-review .score-badge{font-size:15px;font-weight:800;padding:4px 10px;border-radius:999px;color:#fff;flex:none}
+  .hr-review p{margin:0;flex:1;min-width:200px}
+
+  /* ATS-friendly PDF export template. Deliberately separate from .md-cv (the
+     on-screen preview) — this is what actually gets printed, so it drops the
+     brand color/decorative touches in favor of plain black-on-white, standard
+     fonts, and generous spacing: exactly what a real ATS text-parser and a
+     human skimming a printed page both want. #pdf-export-root stays off-screen
+     (display:none) at all times EXCEPT inside @media print, where it's the
+     ONLY thing on the page — everything else (app chrome, the modal, the
+     on-screen AI-reasoning/HR-review/match-analysis boxes) is hidden. This is
+     real browser print output (window.print -> "Save as PDF"), not a canvas
+     screenshot, so the text stays selectable/machine-readable and Hebrew/RTL
+     renders correctly via the browser's own text engine. */
+  #pdf-export-root{display:none}
+  .resume-pdf{font-family:Arial,Helvetica,"Segoe UI",sans-serif;color:#111;background:#fff;
+    max-width:800px;margin:0 auto;line-height:1.5;font-size:11.5pt}
+  .resume-pdf h1{font-size:25pt;margin:0;text-align:center;color:#000;font-weight:800;letter-spacing:.3px}
+  /* The paragraph right under the name is the contact line (email/phone/
+     links) — exportCVToPDF() splits it on "|" into .contact-item/.contact-sep
+     spans, so real content drives it but this is what makes it look like a
+     single, deliberately-formatted line rather than raw pipe characters.
+     Falls back gracefully to one plain .contact-item span if there's no "|"
+     at all. A header rule is drawn after the whole line via ::after. */
+  .resume-pdf h1+p{text-align:center;color:#333;font-size:10.5pt;margin:6px 0 0;
+    white-space:normal;word-spacing:1px}
+  .resume-pdf h1+p .contact-item{white-space:nowrap}
+  .resume-pdf h1+p .contact-sep{color:#999;padding:0 6px;font-weight:400}
+  .resume-pdf h1+p::after{content:"";display:block;border-top:1.5px solid #000;margin-top:14px}
+  .resume-pdf h2{font-size:12.5pt;text-transform:uppercase;letter-spacing:.6px;color:#000;
+    border-bottom:1.3px solid #000;padding-bottom:3px;margin:18px 0 8px;font-weight:800}
+  .resume-pdf h2:first-of-type{margin-top:0}
+  .resume-pdf h3{font-size:11.5pt;margin:10px 0 2px;color:#000;font-weight:700}
+  .resume-pdf p{margin:4px 0}
+  .resume-pdf ul,.resume-pdf ol{margin:4px 0 10px;padding-inline-start:20px}
+  .resume-pdf li{margin:3px 0}
+  .resume-pdf strong{font-weight:700}
+  .resume-pdf a{color:#000;text-decoration:underline}
+  .resume-pdf hr{border:none;border-top:1px solid #999;margin:12px 0}
+  @media print{
+    body>*:not(#pdf-export-root){display:none!important}
+    #pdf-export-root{display:block!important}
+    body{background:#fff}
+    @page{margin:14mm 16mm}
+  }
+
+  .mfoot{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);
+    padding:16px 22px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .mfoot .note{margin-inline-end:auto;color:var(--muted);font-size:12px;align-self:center;max-width:340px}
+  .big{padding:12px 22px;font-size:14px;border-radius:12px;font-weight:700;cursor:pointer;border:none}
+  .big.send{background:linear-gradient(135deg,var(--green),#2bb98a);color:#06231a}
+  .big.edit{background:var(--chip);border:1px solid var(--line);color:var(--txt)}
+  .big.pdf{background:var(--brand);color:#fff}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--green);color:#06231a;font-weight:700;padding:14px 24px;border-radius:14px;
+    box-shadow:0 14px 40px rgba(55,211,153,.4);transition:.35s;z-index:60}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}
+  footer a{color:var(--brand);text-decoration:none}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">
+      <div class="mark">🚀</div>
+      <div>
+        <h1>JobPilot <span style="color:var(--muted);font-weight:400;font-size:14px">· סוכן המשרות</span></h1>
+        <p>מחפש משרות · מתאים קורות חיים · שולח באישורך בלבד</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span class="demo-badge" style="color:var(--green)">● משרות אמיתיות</span>
+      <div class="profile">
+        <div class="avatar">ב</div>
+        <div><b>בן כהן</b><span>מפתח תוכנה · ג'וניור</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero" id="hero">
+    <div class="hero-ai">🧠</div>
+    <div class="hero-txt">
+      <b>היי בן 👋 תוכל לספר לי קצת על עצמך ונבנה קורות חיים ביחד?</b>
+      <span>כמה שאלות קצרות — ואבנה לך קו״ח שמתאימים את עצמם לכל משרה. אורך: דקה.</span>
+    </div>
+    <button class="hero-btn" onclick="startIntake()">בוא נתחיל ✨</button>
+    <button class="hero-btn" id="mycv-btn" style="display:none" onclick="viewMyCV()">📄 צפייה בקורות החיים שלי</button>
+    <button class="hero-btn" id="upload-btn" onclick="document.getElementById('cvfile').click()">⬆️ העלה קו״ח קיים</button>
+    <input type="file" id="cvfile" accept=".pdf,.doc,.docx" style="display:none">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n b" id="s-found">0</div><div class="l">משרות מתאימות נמצאו</div></div>
+    <div class="stat"><div class="n a" id="s-ready">0</div><div class="l">קו"ח מותאמים מוכנים</div></div>
+    <div class="stat"><div class="n g" id="s-sent">0</div><div class="l">נשלחו באישורך</div></div>
+    <div class="stat"><div class="n">88%</div><div class="l">התאמה ממוצעת</div></div>
+  </div>
+
+  <div class="searchbar">
+    <input id="q" placeholder="🔎 חפש תפקיד, טכנולוגיה או חברה…  (למשל: React, Backend, Python)">
+    <button class="runbtn" onclick="runScan()">הפעל חיפוש</button>
+    <button class="ghost-btn" onclick="openPasteJob()">➕ הדבק משרה</button>
+  </div>
+  <div class="chips">
+    <div class="chip on" data-f="all">הכל</div>
+    <div class="chip" data-f="React">React</div>
+    <div class="chip" data-f="Backend">Backend</div>
+    <div class="chip" data-f="Python">Python</div>
+    <div class="chip" data-f="Node.js">Node.js</div>
+    <div class="chip" data-f="Full Stack">Full Stack</div>
+    <div class="chip" data-f="C#">C#</div>
+  </div>
+
+  <div class="scan" id="scan"></div>
+
+  <table>
+    <thead><tr>
+      <th style="width:26%">חברה</th><th style="width:30%">תפקיד וטכנולוגיות</th>
+      <th style="width:14%">התאמה</th><th class="hide-s" style="width:12%">מקור</th>
+      <th style="width:10%">סטטוס</th><th style="width:8%"></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <footer>
+    המשרות אמיתיות ונשלפו מהרשת (יולי 2026) — כל שורה מקושרת למודעה/עמוד אמיתי (↗). <b style="color:var(--green)">● מודעה ישירה</b> = קישור למשרה עצמה · <b style="color:var(--amber)">● עמוד חיפוש</b> = עמוד תוצאות אמיתי.<br>
+    כפתור "אישור ושליחה" הוא הדמיה — במערכת אמיתית הקליק האחרון תמיד שלך. הקו״ח לדוגמה; יש למלא פרטים אמיתיים.<br>
+    מקורות: <a href="https://boards.greenhouse.io" target="_blank">Greenhouse</a> ·
+    <a href="https://www.comeet.com" target="_blank">Comeet</a> ·
+    <a href="https://www.glassdoor.com" target="_blank">Glassdoor</a> ·
+    <a href="https://expoint.co" target="_blank">Expoint</a>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mhead">
+      <div><h3 id="m-title">קורות חיים מותאמים</h3><p id="m-sub"></p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="langtog">
+          <button id="lang-he" class="on" onclick="setLang('he')">עברית</button>
+          <button id="lang-en" onclick="setLang('en')">English</button>
+        </div>
+        <button class="close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="mbody"><div class="cv" id="cv"></div></div>
+    <div class="mfoot">
+      <div class="note">⚠️ בדוק שהפרטים נכונים לפני שליחה. שום דבר לא נשלח בלי הקליק שלך.</div>
+      <a id="openreal" href="#" target="_blank" class="big edit" style="text-decoration:none">↗ פתח מודעה אמיתית</a>
+      <button class="big pdf" id="exportpdf-btn" onclick="exportCVToPDF()" style="display:none">⬇ ייצוא ל-PDF</button>
+      <button class="big edit" onclick="closeModal()">חזרה / עריכה</button>
+      <button class="big send" id="sendbtn" onclick="approveSend()">✓ אישור ושליחה</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="intake">
+  <div class="modal" style="max-width:560px">
+    <div class="mhead">
+      <div><h3>בונים קורות חיים ביחד 🧠</h3><p>ענה בקצרה — או בחר מהאפשרויות</p></div>
+      <button class="close" onclick="closeIntake()">✕</button>
+    </div>
+    <div class="chat" id="chat"></div>
+    <div class="chatinput" id="chatinput"></div>
+  </div>
+</div>
+<div class="overlay" id="pastejob">
+  <div class="modal" style="max-width:560px">
+    <div class="mhead">
+      <div><h3>הדבקת משרה מ-LinkedIn</h3><p>הדביקו את תיאור המשרה המלא כפי שהוא — הסוכנים ינתחו אותו בעצמם</p></div>
+      <button class="close" onclick="closePasteJob()">✕</button>
+    </div>
+    <div class="mbody">
+      <textarea id="pastejob-text" placeholder="הדביקו כאן את תיאור המשרה המלא…"></textarea>
+    </div>
+    <div class="mfoot">
+      <div class="note">המשרה תתווסף לרשימה שלך ותנותח מיידית ע"י הסוכנים.</div>
+      <button class="big edit" onclick="closePasteJob()">ביטול</button>
+      <button class="big send" id="pastejob-submit" onclick="submitPasteJob()">➕ הוסף ונתח</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ הפנייה נשלחה בהצלחה</div>
+
+<!-- Off-screen by default; only visible (and the only thing visible) under
+     @media print — see .resume-pdf/#pdf-export-root CSS. Populated fresh on
+     every exportCVToPDF() call, cleared again once printing finishes. -->
+<div id="pdf-export-root"></div>
+
+<!-- Markdown rendering (CVTailorAgent returns Markdown) + sanitization before innerHTML injection -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+<script>
+let jobs = [];
+let cvData = {he: {}, en: {}};
+let currentMatch = null;
+let criticReview = null;
+let lang="he", current=null, filter="all", query="";
+let userStack=null;
+// The markdown currently shown in the modal, kept in sync by buildCV() (tailored
+// job CV) and viewMyCV() (saved profile CV) — exportCVToPDF() prints whichever
+// one is live right now, regardless of which of those two paths populated it.
+let currentExportMarkdown = null;
+let currentExportDir = "rtl";
+
+function statusFor(j){ return j.sent ? "sent" : (j.match>=85 ? "ready" : "new"); }
+function statusTxt(s){ return {sent:"נשלח ✓", ready:"מוכן לשליחה", new:"חדש"}[s]; }
+
+// משיכת נתוני משרות מהשרת — q נשלח כפרמטר חיפוש אמיתי ל-ScraperAgent
+async function fetchJobs(q) {
+  try {
+    const url = q ? `/api/scan_jobs?q=${encodeURIComponent(q)}` : '/api/scan_jobs';
+    const res = await fetch(url);
+    jobs = await res.json();
+    render();
+  } catch(e) {
+    console.error("Error fetching jobs:", e);
+  }
+}
+
+function render(){
+  const rows=document.getElementById("rows"); rows.innerHTML="";
+  // q is now a real search sent to ScraperAgent (see runScan/fetchJobs) — the chip
+  // filter below just narrows the live results already returned, nothing more.
+  const list=jobs.filter(j=> filter==="all" || j.tags.includes(filter));
+  list.forEach(j=>{
+    const s=statusFor(j);
+    const tr=document.createElement("tr"); tr.className="job";
+    tr.innerHTML=`
+      <td><div class="co"><div class="colo" style="background:${j.color}">${j.co[0]}</div>
+        <div><b>${j.co}</b><span>${j.loc}</span></div></div></td>
+      <td><div class="role">${j.role}</div><div class="tags">${j.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div></td>
+      <td><span class="match" style="color:${j.match>=88?'var(--green)':j.match>=83?'var(--amber)':'var(--brand)'}">${j.match}%</span>
+        <div class="bar"><i style="width:${j.match}%;background:${j.match>=88?'var(--green)':j.match>=83?'var(--amber)':'var(--brand)'}"></i></div></td>
+      <td class="hide-s"><a href="${j.url}" target="_blank" style="color:var(--brand);font-size:12.5px;text-decoration:none">${j.src} ↗</a>
+        <div style="font-size:10.5px;margin-top:3px;color:${j.direct?'var(--green)':'var(--amber)'}">${j.direct?'● מודעה ישירה':'● עמוד חיפוש'}</div></td>
+      <td><span class="st ${s}">${statusTxt(s)}</span></td>
+      <td>${j.sent?'<button class="act ghost" disabled>נשלח</button>':`<button class="act" data-job-id="${j.id}">צפה בקו״ח</button>`}</td>`;
+    rows.appendChild(tr);
+  });
+  document.getElementById("s-found").textContent=jobs.length;
+  document.getElementById("s-ready").textContent=jobs.filter(j=>!j.sent && j.match>=85).length;
+  document.getElementById("s-sent").textContent=jobs.filter(j=>j.sent).length;
+}
+
+// שלבי הפייפליין האמיתיים בבקאנד (RequirementsExtractor -> CVMatcher -> CVTailor
+// -> Critic), כדי שהאנימציה תשקף מה שבאמת קורה ולא תהיה רק "טוען..." סתמי
+const CV_PIPELINE_STAGES = [
+  "🔍 שולף את דרישות התפקיד מהמשרה",
+  "🧮 משווה בין הפרופיל שלך לדרישות",
+  "✍️ מנסח קורות חיים מותאמים אישית",
+  "🕵️ מריץ ביקורת HR אחרונה על הניסוח",
+];
+
+// מציג אנימציית טעינה "חיה" בתוך המודל בזמן שהפייפליין המלא (4 קריאות סוכן,
+// עם השהיות מכוונות ביניהן כדי לא לפגוע במגבלת הקצב של Gemini) רץ — זה יכול
+// לקחת בפועל 20-40 שניות, אז "אנא המתן" סטטי מרגיש כאילו התקוע. מחזירה
+// פונקציית עצירה שיש לקרוא לה ברגע שהתשובה האמיתית מגיעה (הצלחה או כישלון).
+function startCVLoadingAnimation(container){
+  let stage = 0;
+  container.innerHTML = `
+    <div class="cv-loading">
+      <div class="doc-pulse">📄</div>
+      <div class="status-line" id="cv-loading-status">${CV_PIPELINE_STAGES[0]}<span class="status-dots"><span></span><span></span><span></span></span></div>
+      <div class="sub-note">הסוכנים עובדים מאחורי הקלעים — זה יכול לקחת כחצי דקה</div>
+    </div>`;
+  const tick = () => {
+    const el = document.getElementById("cv-loading-status");
+    if(!el) return; // המודל נסגר/הוחלף תוכן לפני שהאנימציה הספיקה להתעדכן
+    el.classList.add("fade");
+    setTimeout(() => {
+      const el2 = document.getElementById("cv-loading-status");
+      if(!el2) return;
+      stage = (stage + 1) % CV_PIPELINE_STAGES.length;
+      el2.innerHTML = `${CV_PIPELINE_STAGES[stage]}<span class="status-dots"><span></span><span></span><span></span></span>`;
+      el2.classList.remove("fade");
+    }, 250);
+  };
+  const interval = setInterval(tick, 3000);
+  return () => clearInterval(interval);
+}
+
+// מציג/מסתיר את כפתור "ייצוא ל-PDF" — הוא רלוונטי רק כשיש בפועל markdown
+// טעון במודאל (בין אם קו״ח מותאמים למשרה או הקו״ח האישיים), לא כברירת מחדל
+function setExportButtonVisible(show){
+  document.getElementById("exportpdf-btn").style.display = show ? "" : "none";
+}
+
+async function openJob(id){
+  current=jobs.find(j=>j.id===id);
+  if(!current){ console.error("openJob: unknown job id", id); return; }
+  setModalChrome("job");
+  lang="he"; setLangUI();
+  cvData = null; currentMatch = null; criticReview = null;
+  currentExportMarkdown = null; setExportButtonVisible(false);
+  const stopLoadingAnim = startCVLoadingAnimation(document.getElementById("cv"));
+  document.getElementById("overlay").classList.add("show");
+
+  const ok = await fetchTailoredCV(id);
+  stopLoadingAnim();
+  if(!ok){
+    // Backend error or network failure — don't leave the modal stuck on the
+    // loading spinner forever; show a clear, actionable message instead.
+    document.getElementById("cv").innerHTML =
+      `<div style="text-align:center;padding:40px;color:#c0392b">
+         ⚠️ אירעה שגיאה ביצירת קורות החיים. נסה שוב.
+       </div>`;
+    return;
+  }
+  buildCV();
+
+  document.getElementById("openreal").href=current.url;
+  document.getElementById("m-title").textContent=`קו״ח מותאמים · ${current.co}`;
+  document.getElementById("m-sub").textContent=`${current.role} — נוסח ע"י CVTailorAgent · בדוק לפני שליחה`;
+}
+
+// קריאה לשרת כדי לקבל קורות חיים "מותאמים" + דו"ח התאמה מ-CVMatcherAgent
+// מחזיר true/false כדי ש-openJob ידע אם להציג שגיאה במקום להישאר תקוע על "טוען..."
+async function fetchTailoredCV(jobId) {
+  try {
+    const res = await fetch('/api/tailor_cv', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ jobId: jobId })
+    });
+    const data = await res.json();
+    if(!res.ok){
+      console.error("tailor_cv failed:", res.status, data.detail || data);
+      return false;
+    }
+    cvData = data.cv;
+    currentMatch = data.match;
+    criticReview = data.critic_review || null;
+    return true;
+  } catch(e) {
+    console.error("Error tailoring CV:", e);
+    return false;
+  }
+}
+
+function closeModal(){ document.getElementById("overlay").classList.remove("show"); }
+
+// מצב המודאל: "job" = קו״ח מותאמים למשרה (עם שליחה/קישור/שפה),
+// "profile" = צפייה בקו״ח האישיים בלבד — בלי כפתורי פעולה שלא רלוונטיים
+function setModalChrome(mode){
+  const jobMode = mode==="job";
+  document.getElementById("openreal").style.display = jobMode ? "" : "none";
+  document.getElementById("sendbtn").style.display = jobMode ? "" : "none";
+  document.querySelector(".langtog").style.display = jobMode ? "" : "none";
+}
+
+// "צפייה בקורות החיים שלי" — מציג את הפרופיל השמור בשרת בתוך אותו מודאל
+async function viewMyCV(){
+  try {
+    const res = await fetch('/api/get_profile_cv');
+    if(res.status === 404){
+      const t=document.getElementById("toast");
+      t.textContent="השלם קודם את שיחת ההיכרות כדי לבנות פרופיל 🙂";
+      t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600);
+      return;
+    }
+    const data = await res.json();
+    setModalChrome("profile");
+    document.getElementById("m-title").textContent="קורות החיים שלי";
+    document.getElementById("m-sub").textContent="הפרופיל השמור במערכת — הבסיס לכל התאמת קו״ח";
+    document.getElementById("cv").innerHTML =
+      `<div dir="rtl"><div class="md-cv">${DOMPurify.sanitize(marked.parse(data.cv_markdown||""))}</div></div>`;
+    currentExportMarkdown = data.cv_markdown || null;
+    currentExportDir = "rtl";
+    setExportButtonVisible(!!currentExportMarkdown);
+    document.getElementById("overlay").classList.add("show");
+  } catch(e) {
+    console.error("Error fetching my CV:", e);
+  }
+}
+function setLang(l){ lang=l; setLangUI(); buildCV(); }
+function setLangUI(){ document.getElementById("lang-he").classList.toggle("on",lang==="he");
+  document.getElementById("lang-en").classList.toggle("on",lang==="en"); }
+
+function matchAnalysisHTML(){
+  if(!currentMatch) return "";
+  const m = currentMatch;
+  const he = lang==="he";
+  const scoreColor = m.match_score>=85 ? "#1f9d6e" : m.match_score>=70 ? "#b8860b" : "#c0392b";
+  const gapItem = g => `<li><b>${g.missing_item}</b> <span style="color:${g.importance==='critical'?'#c0392b':'#8a6d00'};font-size:11px">(${he ? (g.importance==='critical'?'קריטי':'משני') : g.importance} · ${g.category})</span></li>`;
+  const recItem = r => `<li><b>${r.section}:</b> ${r.action} <span style="color:#5b6480;font-size:12px">— ${r.reason}</span></li>`;
+  return `
+    <h4>${he ? "ניתוח התאמה · CVMatcherAgent" : "Match Analysis · CVMatcherAgent"}</h4>
+    <p><b style="color:${scoreColor}">${he ? "ציון התאמה" : "Match score"}: ${m.match_score}%</b> — ${m.summary}</p>
+    ${m.gaps.length ? `<p style="margin-bottom:2px"><b>${he ? "פערים שזוהו" : "Gaps identified"}:</b></p><ul>${m.gaps.map(gapItem).join("")}</ul>` : ""}
+    ${m.recommendations.length ? `<p style="margin-bottom:2px"><b>${he ? "המלצות לעריכת הקו״ח" : "Recommended edits"}:</b></p><ul>${m.recommendations.map(recItem).join("")}</ul>` : ""}
+  `;
+}
+
+// ביקורת HR · CriticAgent — ציון מקצועיות + פידבק קצר, מוצג כ"תעודת ציונים"
+// לפני שהמשתמש בכלל מתחיל לקרוא את הקו״ח עצמם
+function criticReviewHTML(){
+  if(!criticReview) return "";
+  const s = criticReview.professional_score;
+  const he = lang==="he";
+  const color = s>=8 ? "#1f9d6e" : s>=5 ? "#b8860b" : "#c0392b";
+  return `
+    <div class="hr-review">
+      <span class="score-badge" style="background:${color}">${s}/10</span>
+      <p><b>${he ? "ביקורת HR · CriticAgent" : "AI HR Review · CriticAgent"}:</b> ${criticReview.feedback}</p>
+    </div>`;
+}
+
+// לוח שקיפות: מציג את הנמקת ה-AI (tailoring_notes) ואת הפערים שהגרסה הזו טיפלה בהם
+// (gaps_addressed) — עוזר למשתמש להעריך את איכות ההתאמה לפני שהוא שולח משהו
+function aiReasoningHTML(section){
+  if(!cvData || !cvData.tailoring_notes) return "";
+  const he = lang==="he";
+  const gaps = (section && section.gaps_addressed) || [];
+  return `
+    <details class="ai-reasoning" open>
+      <summary>${he ? "כך ה-AI התאים את הקו״ח הזה" : "How the AI tailored this CV"}</summary>
+      <p dir="auto">${cvData.tailoring_notes}</p>
+      ${gaps.length ? `<p style="margin-bottom:2px"><b>${he ? "פערים שטופלו בגרסה זו" : "Gaps addressed in this version"}:</b></p><ul>${gaps.map(g=>`<li>${g}</li>`).join("")}</ul>` : ""}
+    </details>`;
+}
+
+function buildCV(){
+  if (!cvData || !cvData[lang]) return;
+  const section = cvData[lang];
+  const dir = lang==="he" ? "rtl" : "ltr";
+
+  // Markdown -> HTML (marked), then sanitize before it ever touches innerHTML —
+  // this text originates from an LLM, so treat it like any other untrusted string.
+  const rawHtml = marked.parse(section.markdown || "");
+  const safeHtml = DOMPurify.sanitize(rawHtml);
+
+  // Keep the PDF-export target in sync with whatever language is on screen
+  // right now — setLang() calls buildCV() again on toggle, so switching
+  // languages and then exporting exports the version actually being viewed.
+  currentExportMarkdown = section.markdown || null;
+  currentExportDir = dir;
+  setExportButtonVisible(!!currentExportMarkdown);
+
+  document.getElementById("cv").innerHTML=`
+    <div dir="${dir}">
+    ${criticReviewHTML()}
+    ${aiReasoningHTML(section)}
+    <div class="md-cv">${safeHtml}</div>
+    ${matchAnalysisHTML()}
+    </div>`;
+}
+
+// שולף את שם המועמד האמיתי משורת ה-H1 הראשונה במארקדאון (CVTailorAgent תמיד
+// פותח ב-"# שם") — משמש לבניית שם קובץ ה-PDF, ללא תלות בנתוני הפרופיל/המשרה
+function extractCandidateName(markdown){
+  const m = /^#\s+(.+)$/m.exec(markdown || "");
+  return m ? m[1].trim() : "";
+}
+
+// הופך שם גולמי לשם קובץ בטוח: מחליף רווחים ב-"_" ומסיר תווים אסורים בשמות קבצים
+function toFilenameSegment(text){
+  return (text || "").trim().replace(/\s+/g, "_").replace(/[\\/:*?"<>|]/g, "");
+}
+
+// "ייצוא ל-PDF": native browser print-to-PDF, not html2canvas/jsPDF — the
+// resulting file has real, selectable text (an ATS parses text, not pixels)
+// and Hebrew/RTL renders correctly because the browser's own text engine
+// draws it, not a canvas screenshot. Populates the hidden #pdf-export-root
+// with a plain, high-contrast resume layout (.resume-pdf, see its CSS —
+// deliberately NOT the on-screen .md-cv skin, which has brand colors and
+// decorative touches that don't belong on a printed résumé), then opens the
+// browser's print dialog; @media print hides everything else on the page so
+// only the résumé itself prints.
+function exportCVToPDF(){
+  if(!currentExportMarkdown) return;
+  const root = document.getElementById("pdf-export-root");
+  const rawHtml = marked.parse(currentExportMarkdown);
+  const safeHtml = DOMPurify.sanitize(rawHtml);
+  root.innerHTML = `<div class="resume-pdf" dir="${currentExportDir}">${safeHtml}</div>`;
+
+  // The paragraph right under the name is the contact line (email/phone/
+  // links) — CVTailorAgent now writes it pipe-separated on one line (see its
+  // system prompt, rule 8). Split it into styled spans via textContent (never
+  // innerHTML on LLM-derived text, even post-sanitize) so the pipes render as
+  // deliberate, evenly-spaced separators instead of raw "|" characters, and
+  // still degrade gracefully to a single plain span if there's no "|" at all.
+  const contactLine = root.querySelector(".resume-pdf h1 + p");
+  if(contactLine){
+    const parts = contactLine.textContent.split("|").map(s=>s.trim()).filter(Boolean);
+    contactLine.innerHTML = "";
+    parts.forEach((part, i)=>{
+      if(i>0){
+        const sep = document.createElement("span");
+        sep.className = "contact-sep";
+        sep.textContent = " | ";
+        contactLine.appendChild(sep);
+      }
+      const span = document.createElement("span");
+      span.className = "contact-item";
+      span.textContent = part;
+      contactLine.appendChild(span);
+    });
+  }
+
+  // Browsers suggest document.title as the default "Save as PDF" filename —
+  // set it to Candidate_Name_CV_Company_Name for the duration of the print
+  // dialog. The candidate name comes from the CV's own H1, not from the
+  // (currently email/phone-less) intake profile, so it works for uploaded
+  // real CVs too.
+  const prevTitle = document.title;
+  const candidateSeg = toFilenameSegment(extractCandidateName(currentExportMarkdown)) || "CV";
+  const companySeg = current ? toFilenameSegment(current.co) : "";
+  document.title = companySeg ? `${candidateSeg}_CV_${companySeg}` : `${candidateSeg}_CV`;
+
+  let restored = false;
+  const restore = () => {
+    if(restored) return;
+    restored = true;
+    document.title = prevTitle;
+    root.innerHTML = "";
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  setTimeout(restore, 20000); // safety net — not every browser fires afterprint reliably
+
+  window.print();
+}
+
+function approveSend(){
+  if(!current) return;
+  current.sent=true; closeModal();
+  const t=document.getElementById("toast");
+  t.textContent = `✓ הפנייה ל-${current.co} נשלחה בהצלחה`;
+  t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600);
+  render();
+}
+
+// מעודכן כדי לרענן משרות מהשרת בסוף האנימציה
+function runScan(){
+  const s=document.getElementById("scan");
+  const steps=["מתחבר ל-Google Jobs…","סורק משרות פתוחות בזמן אמת…","מסנן לפי פרופיל: ג'וניור · פיתוח תוכנה…","אוסף את התוצאות הרלוונטיות…","מכין את רשימת המשרות ✓"];
+  s.classList.add("show"); s.innerHTML="";
+  steps.forEach((txt,i)=>setTimeout(()=>{
+    const r=document.createElement("div"); r.className="row";
+    r.innerHTML=`<span class="dot"></span> <span>${txt}</span>`;
+    s.appendChild(r);
+    if(i===steps.length-1) {
+      setTimeout(async ()=>{
+        await fetchJobs(query);
+        s.classList.remove("show");
+      },1400);
+    }
+  }, i*550));
+}
+
+/* ---------- שיחת היכרות לבניית קו״ח ---------- */
+const steps=[
+  {key:"name", type:"text", q:"היי בן 👋 שמח לבנות איתך קו״ח! קודם — איך תרצה שהשם יופיע?", ph:"למשל: בן כהן", def:"בן כהן"},
+  {key:"edu", type:"single", q:"מעולה. מה הרקע הלימודי שלך?", opts:["תואר ראשון במדעי המחשב","הנדסת תוכנה","בוגר בוטקאמפ","לימודים בתהליך"]},
+  {key:"exp", type:"single", q:"ואיפה אתה עומד מבחינת ניסיון?", opts:["רגע אחרי לימודים","עשיתי התמחות / סטאז'","1–2 שנות ניסיון"]},
+  {key:"stack", type:"multi", q:"אילו טכנולוגיות אתה מרגיש בנוח איתן? (אפשר כמה)", opts:["React","Node.js","TypeScript","Python","Java","C#","SQL","Git"]},
+  {key:"project", type:"text", q:"ולסיום — ספר לי במשפט על פרויקט אחד שאתה גאה בו:", ph:"למשל: אפליקציית ניהול משימות עם React ו-Node"},
+];
+let sIdx=0, profile={stack:[]};
+
+function startIntake(){ sIdx=0; profile={stack:[]}; document.getElementById("chat").innerHTML="";
+  document.getElementById("intake").classList.add("show"); askStep(); }
+function closeIntake(){ document.getElementById("intake").classList.remove("show"); }
+
+function bubble(txt,who){ const c=document.getElementById("chat");
+  const b=document.createElement("div"); b.className="bub "+who; b.textContent=txt; c.appendChild(b); c.scrollTop=c.scrollHeight; }
+
+function askStep(){
+  const inp=document.getElementById("chatinput"); inp.innerHTML="";
+  if(sIdx>=steps.length){ return finishIntake(); }
+  const st=steps[sIdx];
+  setTimeout(()=>bubble(st.q,"ai"),150);
+  if(st.type==="text"){
+    inp.innerHTML=`<input id="chatfield" placeholder="${st.ph||''}"><button onclick="submitText()">שלח</button>`;
+    setTimeout(()=>document.getElementById("chatfield").focus(),200);
+    document.getElementById("chatfield").addEventListener("keydown",e=>{if(e.key==="Enter")submitText();});
+  } else if(st.type==="single"){
+    setTimeout(()=>{ const wrap=document.createElement("div"); wrap.className="opts";
+      st.opts.forEach(o=>{ const b=document.createElement("div"); b.className="opt"; b.textContent=o;
+        b.onclick=()=>{ profile[st.key]=o; bubble(o,"me"); sIdx++; askStep(); };
+        wrap.appendChild(b); });
+      document.getElementById("chat").appendChild(wrap);
+      document.getElementById("chat").scrollTop=1e9; },350);
+  } else if(st.type==="multi"){
+    setTimeout(()=>{ const wrap=document.createElement("div"); wrap.className="opts";
+      st.opts.forEach(o=>{ const b=document.createElement("div"); b.className="opt"; b.textContent=o;
+        b.onclick=()=>{ b.classList.toggle("sel");
+          profile.stack.includes(o)? profile.stack=profile.stack.filter(x=>x!==o) : profile.stack.push(o); };
+        wrap.appendChild(b); });
+      const done=document.createElement("div"); done.className="opt sel"; done.textContent="✓ סיימתי";
+      done.style.background="var(--green)"; done.style.color="#06231a";
+      done.onclick=()=>{ if(!profile.stack.length){return;} bubble(profile.stack.join(", "),"me"); sIdx++; askStep(); };
+      wrap.appendChild(done);
+      document.getElementById("chat").appendChild(wrap);
+      document.getElementById("chat").scrollTop=1e9; },350);
+  }
+}
+function submitText(){ const f=document.getElementById("chatfield"); const v=(f.value||steps[sIdx].def||"").trim();
+  if(!v) return; profile[steps[sIdx].key]=v; bubble(v,"me"); sIdx++; askStep(); }
+
+async function finishIntake(){
+  document.getElementById("chatinput").innerHTML="";
+  bubble(`תודה ${profile.name||"בן"}! בניתי לך פרופיל קו״ח. עכשיו כל משרה תקבל גרסה שמדגישה את מה שרלוונטי לה 🎯`,"ai");
+  userStack = profile.stack.length? profile.stack : null;
+
+  // שולח את הפרופיל לשרת — מכאן והלאה כל תיאום קו״ח מבוסס על הנתונים האמיתיים
+  await saveProfile();
+
+  const hero=document.getElementById("hero"); hero.classList.add("done");
+  hero.querySelector(".hero-txt b").textContent=`מעולה, ${profile.name||"בן"}! הפרופיל שלך מוכן ✓`;
+  hero.querySelector(".hero-txt span").textContent="הקו״ח המותאמים לכל משרה מבוססים עכשיו על הפרטים שלך.";
+  hero.querySelector(".hero-btn").textContent="ערוך פרופיל";
+  document.getElementById("mycv-btn").style.display="";
+  document.querySelector(".avatar").textContent=(profile.name||"ב")[0];
+  document.querySelector(".profile b").textContent=profile.name||"בן כהן";
+  setTimeout(closeIntake,2600);
+}
+
+// שומר את פרופיל המועמד בשרת (Candidate Profile store) כדי שסוכן ההתאמה
+// והתאמת הקו״ח יעבדו על הנתונים האמיתיים במקום על דמו קבוע
+async function saveProfile(){
+  try {
+    await fetch('/api/profile', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: profile.name || "בן כהן",
+        education: profile.edu || "",
+        experience: profile.exp || "",
+        stack: profile.stack || [],
+        project: profile.project || ""
+      })
+    });
+  } catch(e) {
+    console.error("Error saving profile:", e);
+  }
+}
+
+document.getElementById("intake").addEventListener("click",e=>{if(e.target.id==="intake")closeIntake();});
+
+// הדבקת משרה ידנית — למקרה שJSearch לא מכסה משרה ספציפית שהמשתמש מצא בעצמו.
+// אחרי הוספה מוצלחת: מוסיפים לרשימה הקיימת (לא מחליפים אותה) ומריצים ניתוח מיידי
+document.getElementById("pastejob").addEventListener("click",e=>{if(e.target.id==="pastejob")closePasteJob();});
+
+function openPasteJob(){
+  document.getElementById("pastejob-text").value = "";
+  document.getElementById("pastejob").classList.add("show");
+  setTimeout(()=>document.getElementById("pastejob-text").focus(),150);
+}
+function closePasteJob(){ document.getElementById("pastejob").classList.remove("show"); }
+
+async function submitPasteJob(){
+  const text = document.getElementById("pastejob-text").value.trim();
+  const t = document.getElementById("toast");
+  if(!text){
+    t.textContent = "הדביקו תיאור משרה לפני השליחה 🙂";
+    t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600);
+    return;
+  }
+
+  const btn = document.getElementById("pastejob-submit");
+  if(btn.disabled) return; // guard against double-submit
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true; btn.classList.add("loading");
+  btn.innerHTML = `<span class="spin"></span> מוסיף…`;
+
+  try {
+    const res = await fetch('/api/manual_job', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if(!res.ok){
+      t.textContent = "⚠️ " + (data.detail || "הוספת המשרה נכשלה");
+      t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),3200);
+      return;
+    }
+
+    jobs.unshift(data); // מוסיף בראש הרשימה בלי לגעת בתוצאות החיפוש הקיימות
+    render();
+    closePasteJob();
+    openJob(data.id); // מריץ מיידית את הפייפליין המלא (Extractor -> Matcher -> Tailor -> Critic)
+  } catch(e) {
+    console.error("Error adding manual job:", e);
+    t.textContent = "⚠️ שגיאת רשת בהוספת המשרה";
+    t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),3200);
+  } finally {
+    btn.disabled = false; btn.classList.remove("loading");
+    btn.innerHTML = originalHTML;
+  }
+}
+
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on"); filter=c.dataset.f; render();
+});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value;render();});
+document.getElementById("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")closeModal();});
+
+// האזנה מואצלת לכפתורי "צפה בקו״ח" — עדיף על onclick משורשר בתבנית, כי
+// job.id הוא מחרוזת (למשל "mock-001") שאסור לשרבב לקוד JS כביטוי גולמי
+document.getElementById("rows").addEventListener("click",async e=>{
+  const btn = e.target.closest("button[data-job-id]");
+  if(!btn || btn.disabled) return; // guard: ignore a second click while the first is still in flight
+  const id = btn.dataset.jobId;
+  const originalHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add("loading");
+  btn.innerHTML = `<span class="spin"></span> 🤖 מנתח...`;
+  try {
+    await openJob(id);
+  } finally {
+    // Modal overlay is already covering the row by now, but restore the
+    // button regardless so it's back to normal if the user reopens later.
+    btn.disabled = false;
+    btn.classList.remove("loading");
+    btn.innerHTML = originalHTML;
+  }
+});
+
+// העלאת קו״ח קיים (PDF/DOCX) — השרת מחלץ את הטקסט ושומר אותו בפרופיל,
+// כך שכל הסוכנים (Extractor/Matcher/Tailor) עובדים מעכשיו על הקו״ח האמיתיים
+document.getElementById("cvfile").addEventListener("change", uploadCV);
+async function uploadCV(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  const t = document.getElementById("toast");
+  t.textContent = "מחלץ טקסט מהקובץ… ⏳";
+  t.classList.add("show");
+  try {
+    const fd = new FormData();
+    fd.append("file", f);
+    const res = await fetch('/api/upload_cv', { method: 'POST', body: fd });
+    const data = await res.json();
+    if(!res.ok){
+      t.textContent = "⚠️ " + (data.detail || "העלאת הקובץ נכשלה");
+      return;
+    }
+    t.textContent = `✓ הקו״ח נקלטו (${data.chars.toLocaleString()} תווים) — ההתאמות מבוססות עליהם מעכשיו`;
+    document.getElementById("mycv-btn").style.display = "";
+    // רענון אוטומטי: פותח את מודאל "הקו״ח שלי" עם הטקסט החדש שחולץ
+    await viewMyCV();
+  } catch(err) {
+    console.error("Error uploading CV:", err);
+    t.textContent = "⚠️ שגיאת רשת בהעלאת הקובץ";
+  } finally {
+    setTimeout(()=>t.classList.remove("show"), 3200);
+    e.target.value = "";  // מאפשר להעלות שוב את אותו קובץ אחרי עריכה
+  }
+}
+
+// אם כבר קיים פרופיל בשרת (הצ'אט הושלם מוקדם יותר) — חשוף את כפתור הקו״ח שלי
+async function checkProfile(){
+  try {
+    const res = await fetch('/api/profile');
+    const p = await res.json();
+    if(p) document.getElementById("mycv-btn").style.display="";
+  } catch(e) { /* לא קריטי — הכפתור פשוט יופיע אחרי הצ'אט */ }
+}
+
+// אתחול המערכת
+fetchJobs();
+checkProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "mock-001",
+    "co": "Wix",
+    "loc": "Tel Aviv-Yafo, Israel",
+    "role": "Junior Backend Engineer",
+    "tags": ["Backend", "Node.js"],
+    "match": 75,
+    "src": "LinkedIn (Mock)",
+    "url": "https://www.linkedin.com/jobs/view/mock-001",
+    "direct": false,
+    "color": "#8fd3ff",
+    "sent": false,
+    "requirements": {
+      "raw_description": "About the job\nWix is looking for a Junior Backend Engineer to join our Bookings group in Tel Aviv. Our team builds the scheduling infrastructure that powers millions of appointment-based businesses worldwide. You'll write production code from your first week, own features end-to-end, and grow with experienced engineers who love to mentor.\n\nResponsibilities\n- Design, build, and maintain backend microservices in Node.js/TypeScript running on Kubernetes\n- Write clean, well-tested code and participate in code reviews\n- Model data in both SQL (MySQL) and NoSQL stores and expose it through REST and gRPC APIs\n- Collaborate with product managers and frontend engineers on feature design\n- Take part in on-call rotations for the services your team owns\n\nRequirements\n- 0-2 years of hands-on experience writing server-side code (internships and significant academic projects count)\n- Solid understanding of JavaScript/TypeScript or a JVM language (Java/Scala) and willingness to work in TypeScript\n- Understanding of REST API design principles\n- Experience working with a relational database and writing SQL\n- Comfortable with Git and collaborative workflows (branches, pull requests)\n- B.Sc. in Computer Science, Software Engineering, or equivalent practical experience\n\nAdvantages\n- Experience with Docker, Kubernetes, or any cloud environment (GCP/AWS)\n- Familiarity with event-driven architectures (Kafka or similar)\n- Experience writing unit and integration tests (we practice TDD on many teams)\n- Contributions to open-source projects"
+    }
+  },
+  {
+    "id": "mock-002",
+    "co": "Check Point Software Technologies",
+    "loc": "Tel Aviv, Israel",
+    "role": "Software Developer (Python)",
+    "tags": ["Python", "Security"],
+    "match": 75,
+    "src": "LinkedIn (Mock)",
+    "url": "https://www.linkedin.com/jobs/view/mock-002",
+    "direct": false,
+    "color": "#ffd08a",
+    "sent": false,
+    "requirements": {
+      "raw_description": "About the job\nCheck Point is the largest network cyber security vendor globally. We are seeking a Software Developer to join the Threat Intelligence platform team in Tel Aviv. The team builds high-throughput data pipelines and internal services that process billions of security events a day and turn them into actionable intelligence for our products.\n\nKey Responsibilities\n- Develop and maintain backend services and data pipelines in Python\n- Build REST APIs consumed by research teams and customer-facing products\n- Work with large-scale data stores (PostgreSQL, Elasticsearch, Redis)\n- Investigate production issues on Linux servers and improve system reliability\n- Work closely with security researchers to productize their detection logic\n\nRequirements\n- B.Sc. in Computer Science / Software Engineering or graduate of an elite technological military unit\n- 1-3 years of experience developing in Python (strong graduates will be considered)\n- Experience designing and consuming REST APIs\n- Good knowledge of SQL and working with relational databases\n- Working knowledge of Linux environments\n- Experience with Git and CI workflows\n- Team player with strong communication skills in Hebrew and English\n\nAdvantages\n- Experience with Docker and container orchestration\n- Familiarity with AWS or other public cloud\n- Experience with Jenkins or other CI/CD tooling\n- Background or strong interest in the cyber security domain\n- Knowledge of message queues (RabbitMQ/Kafka)"
+    }
+  },
+  {
+    "id": "mock-003",
+    "co": "monday.com",
+    "loc": "Tel Aviv-Yafo, Israel (Hybrid)",
+    "role": "Junior Full Stack Engineer",
+    "tags": ["Full Stack", "React"],
+    "match": 75,
+    "src": "LinkedIn (Mock)",
+    "url": "https://www.linkedin.com/jobs/view/mock-003",
+    "direct": false,
+    "color": "#b3ffd1",
+    "sent": false,
+    "requirements": {
+      "raw_description": "About the job\nmonday.com is growing and looking for a Junior Full Stack Engineer to join one of our core product teams in Tel Aviv. Our Work OS serves over 200,000 customers, and the features you build will ship to all of them. This is a hybrid position (3 days a week from our Tel Aviv office).\n\nWhat you'll do\n- Build user-facing features end-to-end: React + TypeScript on the client, Node.js on the server\n- Design and consume GraphQL and REST APIs\n- Work with MySQL and Redis at significant scale\n- Ship code to production daily behind feature flags, monitor it, and iterate\n- Participate in design reviews, code reviews, and team retrospectives\n\nYour experience & skills\n- 1+ years of experience as a full stack or frontend/backend developer, OR a recent graduate with strong personal/academic projects\n- Solid JavaScript/TypeScript fundamentals\n- Hands-on experience with React (hooks, state management)\n- Experience building or consuming web APIs (REST or GraphQL)\n- Basic SQL knowledge and understanding of relational data modeling\n- Proficiency with Git\n- Passion for product: you care about the user, not just the code\n\nNice to have\n- Experience with Node.js in production\n- Familiarity with AWS, Docker, or microservices architecture\n- Experience writing automated tests (Jest, Cypress)\n- Experience working in an agile team"
+    }
+  }
+]
